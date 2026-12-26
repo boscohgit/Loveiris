@@ -3,795 +3,884 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#040402">
-<title>Our Time</title>
+<meta name="theme-color" content="#06080e">
+<title>For Iris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
 <style>
+  :root {
+    /* Palette sampled directly from the real NGC 7023 Iris Nebula photo:
+       deep cosmic charcoal-black, luminous celestial sapphire-blue, warm starlight ivory */
+    --void: #06080e;
+    --ink: #f3f1ec;
+    --ink-2: rgba(235, 238, 246, 0.68);
+    --ink-3: rgba(215, 224, 240, 0.36);
+    --nebula-deep: #254a82;
+    --nebula-blue: #7ab0eb;
+    --nebula-ice: #bfdafa;
 
-/* ─── tokens ─── */
-:root {
-  --bg:   #040402;
-  --txt:  #ece8dc;
-  --gold: #cc9f3e;
-  --dim:  rgba(236,232,220,0.32);
-  --faint:rgba(236,232,220,0.12);
-  --pad:  clamp(20px,7vw,80px);
-  --sat:  env(safe-area-inset-top,0px);
-  --sab:  env(safe-area-inset-bottom,0px);
-}
+    /* Unified Claude-style warm literary transitional serif for ALL English & numerals */
+    --font: "Source Serif 4", "Tiempos Text", "Copernicus", "Iowan Old Style", "New York", Georgia, serif;
 
-/* ─── reset ─── */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--bg)}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;
-  -webkit-font-smoothing:antialiased;
-  color:var(--txt);
-  user-select:none;
-  -webkit-tap-highlight-color:transparent;
-}
-
-/* ─── grain overlay ─── */
-.grain{
-  position:fixed;inset:0;z-index:900;
-  width:100%;height:100%;
-  pointer-events:none;opacity:.042;
-  mix-blend-mode:overlay;
-}
-
-/* ─── curtain cut ─── */
-.curtain{
-  position:fixed;inset:0;z-index:800;
-  background:var(--bg);
-  opacity:0;pointer-events:none;
-  transition:opacity .13s ease;
-}
-.curtain.on{opacity:1}
-
-/* ─── scenes ─── */
-.scene{
-  position:fixed;inset:0;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  padding:calc(var(--sat)+52px) var(--pad) calc(var(--sab)+52px);
-  opacity:0;pointer-events:none;
-  cursor:pointer;touch-action:manipulation;
-  will-change:opacity;
-}
-.scene.active{opacity:1;pointer-events:auto}
-
-/* ─── tap hint ─── */
-.tap-hint{
-  position:absolute;
-  bottom:calc(var(--sab) + 32px);
-  left:50%;transform:translateX(-50%);
-  font-size:.62rem;font-weight:600;
-  letter-spacing:.26em;text-transform:uppercase;
-  color:var(--dim);white-space:nowrap;
-  display:flex;align-items:center;gap:8px;
-  opacity:0;pointer-events:none;
-  transition:opacity .6s ease;
-}
-.tap-hint.show{
-  opacity:1;
-  animation:breathe 2.4s ease-in-out infinite;
-}
-.tap-hint::before,.tap-hint::after{
-  content:'';width:16px;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(204,159,62,.4));
-}
-.tap-hint::after{
-  background:linear-gradient(90deg,rgba(204,159,62,.4),transparent);
-}
-@keyframes breathe{0%,100%{opacity:.35;transform:translateX(-50%) translateY(0)}50%{opacity:.9;transform:translateX(-50%) translateY(-2px)}}
-
-
-/* ══════════════════════════════════════
-   SCENE 1 — THE NUMBER
-══════════════════════════════════════ */
-.s1-inner{
-  text-align:center;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-}
-
-.s1-kicker{
-  font-size:clamp(.62rem,1.6vw,.78rem);
-  font-weight:600;letter-spacing:.26em;text-transform:uppercase;
-  color:var(--gold);margin-bottom:clamp(32px,6vw,56px);
-}
-
-/* digit container */
-.s1-num{
-  font-size:clamp(5rem,24vw,19rem);
-  font-weight:100;line-height:.84;
-  letter-spacing:-.04em;font-variant-numeric:tabular-nums;
-  color:var(--txt);
-  text-shadow:0 0 140px rgba(204,159,62,.18);
-  transition:transform .3s ease;
-}
-.s1-digit{display:inline-block;transition:color .08s linear}
-.s1-comma{display:inline-block;color:rgba(236,232,220,.18)}
-
-/* when a digit locks in: flash gold → white */
-@keyframes lock-flash{
-  0%  {color:var(--gold);text-shadow:0 0 50px rgba(204,159,62,.95)}
-  100%{color:var(--txt); text-shadow:0 0 140px rgba(204,159,62,.18)}
-}
-.s1-digit.locked{animation:lock-flash .55s ease forwards}
-
-/* Mobile breathing shimmer on complete (pure opacity, no scale) */
-@media(max-width:680px){
-  .s1-num.heartbeat{
-    animation:breathe-shimmer 2.4s ease-in-out infinite;
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --pad: clamp(24px, 6.5vw, 84px);
   }
-}
-@keyframes breathe-shimmer{
-  0%,100%{
-    opacity:.35;
-    text-shadow:0 0 50px rgba(204,159,62,.1);
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--void);
+    color: var(--ink);
+    font-family: var(--font);
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  50%{
-    opacity:1;
-    text-shadow:0 0 140px rgba(245,212,122,.7), 0 0 50px rgba(204,159,62,.85);
+
+  /* ═══ REAL IRIS NEBULA (NGC 7023) WIKIMEDIA PHOTO + CINEMATIC CAMERA PAN ═══ */
+  .nebula-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 66% 36%, rgba(122, 176, 235, 0.28) 0%, rgba(37, 74, 130, 0.16) 28%, rgba(6, 8, 14, 1) 66%);
   }
-}
 
-.s1-unit{
-  margin-top:clamp(14px,2.2vw,24px);
-  font-size:clamp(.62rem,1.6vw,.78rem);
-  font-weight:600;letter-spacing:.36em;text-transform:uppercase;
-  color:var(--dim);
-}
-
-
-/* ══════════════════════════════════════
-   SCENE 2 — THE TIMELINE
-══════════════════════════════════════ */
-.s2-kicker{
-  font-size:clamp(.62rem,1.6vw,.78rem);
-  font-weight:600;letter-spacing:.26em;text-transform:uppercase;
-  color:var(--gold);margin-bottom:clamp(48px,9vw,80px);
-}
-
-/* track area */
-.tl-wrap{
-  position:relative;
-  width:min(92vw,920px);
-  height:32px;
-  display:flex;align-items:center;
-}
-.tl-bg{
-  position:absolute;inset:0;
-  height:2px;top:50%;transform:translateY(-50%);
-  background:var(--faint);border-radius:2px;
-}
-.tl-fill{
-  position:absolute;top:50%;left:0;
-  height:3px;width:0%;
-  transform:translateY(-50%);
-  background:linear-gradient(90deg, rgba(204,159,62,.6), #f5d47a);
-  border-radius:2px;
-  box-shadow:0 0 20px 3px rgba(204,159,62,.75);
-  transition:none;
-  z-index:1;
-}
-/* glowing leading edge */
-.tl-fill::after{
-  content:'';
-  position:absolute;right:-7px;top:50%;
-  width:14px;height:14px;border-radius:50%;
-  background:#fff5db;
-  transform:translateY(-50%);
-  box-shadow:0 0 22px 8px rgba(245,212,122,.9), 0 0 40px 14px rgba(204,159,62,.4);
-  animation:orb 1.4s ease-in-out infinite;
-}
-@keyframes orb{0%,100%{box-shadow:0 0 20px 7px rgba(245,212,122,.95)}50%{box-shadow:0 0 34px 14px rgba(204,159,62,.45)}}
-
-/* milestone dot (zero-size anchor, positioned via left%) */
-.tl-dot{
-  position:absolute;top:50%;
-  width:0;height:0;
-  z-index:2;
-}
-.tl-dot-inner{
-  position:absolute;
-  width:13px;height:13px;border-radius:50%;
-  background:var(--bg);border:2px solid var(--gold);
-  box-shadow:0 0 10px 2px rgba(204,159,62,.4);
-  top:-6.5px;left:-6.5px;
-  scale:0;
-  transition:scale .55s cubic-bezier(.34,1.56,.64,1), border-color .3s, box-shadow .3s;
-}
-.tl-dot-inner.on{scale:1}
-
-/* Highlighted Special Milestones */
-.tl-dot.hl .tl-dot-inner{
-  width:17px;height:17px;
-  top:-8.5px;left:-8.5px;
-  background:#ffe9aa;border:2.5px solid #fff;
-  box-shadow:0 0 24px 8px rgba(245,212,122,.9), 0 0 45px 16px rgba(204,159,62,.45);
-}
-.tl-dot.hl .tl-dot-inner.on{
-  animation:pulse-hl 2s infinite ease-in-out;
-}
-@keyframes pulse-hl{
-  0%,100%{transform:scale(1);box-shadow:0 0 20px 6px rgba(245,212,122,.9)}
-  50%{transform:scale(1.2);box-shadow:0 0 32px 12px rgba(245,212,122,1),0 0 50px 20px rgba(204,159,62,.5)}
-}
-
-/* milestone label — appears below/above each dot */
-.tl-dot-label{
-  position:absolute;
-  top:22px;
-  left:50%;
-  transform:translateX(-50%) translateY(8px);
-  white-space:nowrap;text-align:center;
-  opacity:0;
-  transition:opacity .4s ease .1s, transform .4s cubic-bezier(.16,1,.3,1) .1s;
-}
-.tl-dot-label.on{
-  opacity:1;
-  transform:translateX(-50%) translateY(0);
-}
-/* alternate: odd/above */
-.tl-dot.above .tl-dot-label{
-  top:auto;bottom:22px;
-  transform:translateX(-50%) translateY(-8px);
-}
-.tl-dot.above .tl-dot-label.on{
-  transform:translateX(-50%) translateY(0);
-}
-
-.tl-dot-date{
-  font-size:clamp(.68rem,1.4vw,.82rem);
-  font-weight:700;letter-spacing:.06em;
-  font-variant-numeric:tabular-nums;
-  color:var(--gold);
-}
-.tl-dot-time{
-  font-size:clamp(.58rem,1.1vw,.68rem);
-  font-weight:500;letter-spacing:.04em;
-  color:rgba(236,232,220,.5);
-  margin-left:4px;
-}
-.tl-dot-name{
-  margin-top:4px;
-  font-size:clamp(.6rem,1.25vw,.74rem);
-  font-weight:500;letter-spacing:.06em;
-  color:var(--dim);
-}
-
-/* Highlighted labels */
-.tl-dot.hl .tl-dot-date{
-  color:#fff;
-  text-shadow:0 0 16px rgba(245,212,122,.9);
-  font-size:clamp(.74rem,1.5vw,.88rem);
-}
-.tl-dot.hl .tl-dot-name{
-  color:#f7df99;
-  font-weight:600;
-  text-shadow:0 0 12px rgba(204,159,62,.6);
-}
-.tl-dot.hl .tl-badge{
-  display:inline-block;
-  background:linear-gradient(135deg, #c8685c, #cc9f3e);
-  color:#fff;font-size:.52rem;font-weight:700;
-  letter-spacing:.08em;text-transform:uppercase;
-  padding:2px 6px;border-radius:4px;
-  margin-bottom:3px;
-  box-shadow:0 0 10px rgba(200,104,92,.6);
-}
-
-/* mobile: hide direct labels on dense screens, show active milestone bar, and hide tap hints */
-@media(max-width:680px){
-  .tap-hint{display:none!important}
-  .tl-dot-label{display:none}
-  .tl-cur{display:flex}
-}
-@media(min-width:681px){
-  .tl-cur{display:none}
-}
-
-/* current-label bar (mobile) */
-.tl-cur{
-  margin-top:36px;
-  flex-direction:column;align-items:center;
-  text-align:center;min-height:56px;
-}
-.tl-cur-date{
-  font-size:.9rem;font-weight:700;letter-spacing:.08em;
-  font-variant-numeric:tabular-nums;color:var(--gold);
-  transition:opacity .25s,transform .25s cubic-bezier(.16,1,.3,1);
-}
-.tl-cur-name{
-  font-size:.76rem;font-weight:500;letter-spacing:.06em;
-  color:var(--dim);margin-top:6px;
-  transition:opacity .25s,transform .25s cubic-bezier(.16,1,.3,1);
-}
-.tl-cur-badge{
-  display:none;
-  background:linear-gradient(135deg, #c8685c, #cc9f3e);
-  color:#fff;font-size:.54rem;font-weight:700;
-  letter-spacing:.08em;text-transform:uppercase;
-  padding:2px 8px;border-radius:4px;margin-bottom:6px;
-}
-.tl-cur.hl .tl-cur-date{color:#fff;text-shadow:0 0 16px rgba(245,212,122,.9)}
-.tl-cur.hl .tl-cur-name{color:#f7df99;font-weight:600}
-.tl-cur.hl .tl-cur-badge{display:inline-block}
-.tl-cur-date.fade,.tl-cur-name.fade{opacity:0;transform:translateY(4px)}
-
-
-/* ══════════════════════════════════════
-   SCENE 3 — THE CLOCK
-══════════════════════════════════════ */
-.s3-kicker{
-  font-size:clamp(.58rem,1.5vw,.72rem);
-  font-weight:600;letter-spacing:.22em;text-transform:uppercase;
-  color:var(--gold);
-  margin-bottom:clamp(28px,5vw,52px);
-  text-align:center;
-}
-
-.clk{text-align:center}
-
-.clk-days{
-  display:flex;align-items:baseline;
-  justify-content:center;gap:clamp(10px,2vw,18px);
-  margin-bottom:clamp(14px,3vw,26px);
-}
-.clk-days-num{
-  font-size:clamp(4.5rem,20vw,16rem);
-  font-weight:100;line-height:.86;
-  letter-spacing:-.04em;font-variant-numeric:tabular-nums;
-  color:var(--txt);
-  text-shadow:0 0 100px rgba(204,159,62,.12);
-}
-.clk-days-lbl{
-  font-size:clamp(.6rem,1.8vw,.9rem);
-  font-weight:500;letter-spacing:.22em;text-transform:uppercase;
-  color:var(--dim);align-self:flex-end;margin-bottom:.15em;
-}
-
-.clk-hms{
-  display:flex;align-items:baseline;
-  justify-content:center;
-}
-.cs{text-align:center}
-.cs-val{
-  display:block;
-  font-size:clamp(1.8rem,5.5vw,4.5rem);
-  font-weight:200;font-variant-numeric:tabular-nums;
-  letter-spacing:-.02em;
-  color:rgba(236,232,220,.58);line-height:1;
-}
-.cs-lbl{
-  display:block;margin-top:5px;
-  font-size:clamp(.5rem,.9vw,.6rem);
-  font-weight:700;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--dim);
-}
-.csep{
-  font-size:clamp(1.5rem,4.5vw,3.5rem);
-  font-weight:100;color:rgba(236,232,220,.1);
-  padding:0 clamp(6px,1.2vw,12px);
-  line-height:1;margin-bottom:clamp(14px,2.5vw,22px);
-}
-
-/* tick animation on seconds */
-.cs-val.tick{animation:sec-tick .2s ease}
-@keyframes sec-tick{
-  0%  {color:var(--gold)}
-  100%{color:rgba(236,232,220,.58)}
-}
-
-.clk-sub{
-  margin-top:clamp(20px,4vw,36px);
-  font-size:clamp(.54rem,1.1vw,.64rem);
-  font-weight:600;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--dim);text-align:center;
-}
-
-/* ─── reduced motion ─── */
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:1ms!important;
-    transition-duration:1ms!important;
-    animation-iteration-count:1!important;
+  .nebula-img {
+    position: absolute;
+    inset: -18%;
+    width: 136%;
+    height: 136%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.92;
+    filter: contrast(1.06) brightness(0.86) saturate(1.05);
+    transform: translate3d(10%, -9%, 0) scale(1.12);
+    transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 1.4s ease;
+    will-change: transform, filter;
   }
-}
+
+  /* Wide sweeping camera positions across the real Iris Nebula photo */
+  body[data-ch="0"] .nebula-img {
+    transform: translate3d(10%, -9%, 0) scale(1.12);
+  }
+  body[data-ch="1"] .nebula-img {
+    transform: translate3d(-11%, 9%, 0) scale(1.18);
+  }
+  body[data-ch="2"] .nebula-img {
+    /* Wide sweep moves the bright central star to upper-right, keeping center clock super clear */
+    transform: translate3d(17%, -15%, 0) scale(1.26);
+  }
+  body.star-boost .nebula-img {
+    filter: contrast(1.10) brightness(1.00) saturate(1.14);
+  }
+
+  /* Subtle dark vignette to keep edges deep & text ultra-legible */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 74% 70% at 50% 50%, rgba(6, 8, 14, 0.12) 25%, rgba(6, 8, 14, 0.78) 100%),
+      linear-gradient(180deg, rgba(6, 8, 14, 0.32) 0%, transparent 22%, transparent 72%, rgba(6, 8, 14, 0.68) 100%);
+  }
+
+  /* ═══ CHAPTERS ═══ */
+  .chapter {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    filter: blur(10px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.9s;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .chapter.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    filter: blur(0px);
+  }
+
+  /* Subtle desktop-only cue */
+  .tap-hint {
+    position: absolute;
+    bottom: calc(var(--sab) + 28px);
+    right: var(--pad);
+    font-size: 0.76rem;
+    font-style: italic;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .tap-hint.show {
+    animation: cueBreath 3s ease-in-out infinite;
+  }
+  @keyframes cueBreath {
+    0%, 100% { opacity: 0.28; }
+    50%      { opacity: 0.85; }
+  }
+
+  /* ═══════════════════════════════════════════════
+     CHAPTER I — ASYMMETRIC MONUMENT
+  ═══════════════════════════════════════════════ */
+  .ch1-layout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: calc(var(--sat) + 48px) var(--pad) calc(var(--sab) + 64px);
+  }
+
+  .ch1-kicker {
+    font-size: clamp(0.88rem, 1.5vw, 1.08rem);
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: var(--nebula-ice);
+    margin-bottom: 12px;
+    text-shadow: 0 2px 18px rgba(6, 8, 14, 0.85);
+  }
+
+  .ch1-row {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(14px, 2.4vw, 28px);
+  }
+
+  .ch1-num {
+    font-size: clamp(5.2rem, 16.5vw, 13.5rem);
+    font-weight: 300;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-shadow: 0 4px 36px rgba(6, 8, 14, 0.78);
+  }
+  /* Pure opacity shimmer after count finishes — zero scale */
+  .ch1-num.shimmer {
+    animation: pureShimmer 3.2s ease-in-out infinite;
+  }
+  @keyframes pureShimmer {
+    0%, 100% { opacity: 0.44; }
+    50%      { opacity: 1; }
+  }
+
+  .ch1-digit {
+    display: inline-block;
+    min-width: 0.54em;
+    text-align: center;
+  }
+  .ch1-digit.locked {
+    animation: iceLock 0.65s ease-out;
+  }
+  @keyframes iceLock {
+    0%   { color: var(--nebula-ice); text-shadow: 0 0 32px rgba(122, 176, 235, 0.85); }
+    100% { color: var(--ink); text-shadow: 0 4px 36px rgba(6, 8, 14, 0.78); }
+  }
+  .ch1-comma {
+    display: inline-block;
+    color: rgba(191, 218, 250, 0.36);
+    margin: 0 -0.04em;
+  }
+
+  .ch1-unit {
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.4rem, 3vw, 2.3rem);
+    color: var(--ink-2);
+    letter-spacing: 0.03em;
+    text-shadow: 0 2px 20px rgba(6, 8, 14, 0.85);
+  }
+
+  /* ═══════════════════════════════════════════════
+     CHAPTER II — CONSTELLATION ARC (SAPPHIRE LIGHT)
+  ═══════════════════════════════════════════════ */
+  .ch2-layout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--sat) + 40px) var(--pad) calc(var(--sab) + 40px);
+  }
+
+  #arc-svg {
+    width: min(92vw, 1120px);
+    height: min(64vh, 480px);
+    overflow: visible;
+  }
+
+  .arc-ghost {
+    fill: none;
+    stroke: rgba(191, 218, 250, 0.14);
+    stroke-width: 1;
+  }
+  .arc-beam {
+    fill: none;
+    stroke: url(#arcGrad);
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgba(122, 176, 235, 0.85));
+  }
+  .beam-head {
+    fill: #ffffff;
+    filter: drop-shadow(0 0 12px var(--nebula-ice));
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .beam-head.on { opacity: 1; }
+
+  .node-g {
+    opacity: 0;
+    transition: opacity 0.55s ease;
+  }
+  .node-g.reached { opacity: 1; }
+
+  .node-dot {
+    fill: #ffffff;
+    filter: drop-shadow(0 0 8px rgba(122, 176, 235, 0.9));
+  }
+  .node-g.hl .node-dot {
+    fill: #ffffff;
+    filter: drop-shadow(0 0 14px var(--nebula-ice)) drop-shadow(0 0 28px var(--nebula-blue));
+  }
+  .node-halo {
+    fill: none;
+    stroke: rgba(191, 218, 250, 0.65);
+    stroke-width: 1;
+  }
+  .node-ring {
+    fill: none;
+    stroke: var(--nebula-ice);
+    stroke-width: 1.2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .node-g.pulse .node-ring {
+    animation: rippleOut 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes rippleOut {
+    0%   { transform: scale(0.4); opacity: 0.9; }
+    100% { transform: scale(3.0); opacity: 0; }
+  }
+
+  .node-stem {
+    stroke: rgba(191, 218, 250, 0.28);
+    stroke-width: 1;
+  }
+  .node-g.hl .node-stem {
+    stroke: rgba(191, 218, 250, 0.78);
+  }
+
+  .node-date {
+    font-family: var(--font);
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    fill: var(--nebula-ice);
+    filter: drop-shadow(0 2px 6px rgba(6, 8, 14, 0.95));
+  }
+  .node-name {
+    font-family: var(--font);
+    font-size: 15.5px;
+    font-weight: 400;
+    fill: var(--ink);
+    filter: drop-shadow(0 2px 8px rgba(6, 8, 14, 0.95));
+  }
+  .node-g.hl .node-date {
+    fill: #e2f0ff;
+    font-weight: 500;
+  }
+  .node-g.hl .node-name {
+    fill: #ffffff;
+    font-size: 17.5px;
+    font-style: italic;
+  }
+
+  .m-spine { display: none; }
+
+  /* ═══════════════════════════════════════════════
+     CHAPTER III — SINGLE HAIRLINE RING CHRONOGRAPH
+  ═══════════════════════════════════════════════ */
+  .ch3-layout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--sat) + 40px) var(--pad) calc(var(--sab) + 40px);
+    text-align: center;
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: min(86vw, 490px);
+    height: min(86vw, 490px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ch3-line {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(1.3rem, 2.8vw, 1.95rem);
+    font-weight: 300;
+    color: var(--ink-2);
+    margin-bottom: clamp(20px, 3.2vh, 30px);
+    text-shadow: 0 2px 22px rgba(6, 8, 14, 0.9);
+  }
+  .ch3-line em {
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .clock-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: clamp(10px, 2vw, 18px);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .ck-u {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ck-v {
+    font-size: clamp(1.9rem, 5vw, 3.3rem);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink);
+    text-shadow: 0 3px 26px rgba(6, 8, 14, 0.92);
+  }
+  .ck-u.sec .ck-v {
+    color: var(--nebula-ice);
+    text-shadow: 0 3px 26px rgba(6, 8, 14, 0.92), 0 0 22px rgba(122, 176, 235, 0.65);
+  }
+  .ck-l {
+    margin-top: 8px;
+    font-size: 0.68rem;
+    font-style: italic;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    text-shadow: 0 2px 12px rgba(6, 8, 14, 0.95);
+  }
+  .ck-sep {
+    font-size: clamp(1.2rem, 2.8vw, 1.9rem);
+    font-weight: 300;
+    color: rgba(191, 218, 250, 0.30);
+    transform: translateY(-0.24em);
+  }
+
+  .ch3-origin {
+    position: relative;
+    z-index: 2;
+    margin-top: clamp(22px, 3.5vh, 32px);
+    font-size: 0.82rem;
+    letter-spacing: 0.18em;
+    color: var(--ink-3);
+    text-shadow: 0 2px 14px rgba(6, 8, 14, 0.95);
+  }
+
+  /* ═══════════════════════════════════════════════
+     MOBILE (<= 680px)
+  ═══════════════════════════════════════════════ */
+  @media (max-width: 680px) {
+    .tap-hint { display: none !important; }
+
+    .ch1-layout { padding-bottom: calc(var(--sab) + 52px); }
+    .ch1-row { flex-direction: column; gap: 6px; }
+
+    #arc-svg { display: none; }
+    .m-spine {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      padding-left: 26px;
+      gap: 20px;
+    }
+    .m-track {
+      position: absolute;
+      left: 6px; top: 8px; bottom: 8px;
+      width: 1.5px;
+      background: rgba(191, 218, 250, 0.16);
+    }
+    .m-fill {
+      position: absolute;
+      left: 0; top: 0; right: 0;
+      height: 0%;
+      background: linear-gradient(180deg, var(--nebula-deep), var(--nebula-blue), #ffffff);
+      box-shadow: 0 0 12px var(--nebula-blue);
+    }
+    .m-item {
+      position: relative;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .m-item.reached {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .m-item::before {
+      content: "";
+      position: absolute;
+      left: -24px; top: 6px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px var(--nebula-blue);
+    }
+    .m-item.hl::before {
+      width: 11px; height: 11px;
+      left: -25px; top: 5px;
+      box-shadow: 0 0 0 4px rgba(122, 176, 235, 0.30), 0 0 18px var(--nebula-ice);
+    }
+    .m-date {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--nebula-ice);
+      text-shadow: 0 2px 10px rgba(6, 8, 14, 0.95);
+    }
+    .m-item.hl .m-date { color: #e2f0ff; font-weight: 500; }
+    .m-name {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.1rem;
+      color: var(--ink);
+      text-shadow: 0 2px 12px rgba(6, 8, 14, 0.95);
+    }
+    .m-item.hl .m-name { color: #ffffff; font-size: 1.22rem; font-style: italic; }
+
+    .ring-wrap { width: 90vw; height: 90vw; }
+    .clock-row { gap: 7px; }
+    .ck-v { font-size: 1.7rem; }
+  }
 </style>
 </head>
-<body>
+<body data-ch="0">
 
-<!-- grain -->
-<svg class="grain" aria-hidden="true">
-  <filter id="gf"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/>
-  <feColorMatrix type="saturate" values="0"/></filter>
-  <rect width="100%" height="100%" filter="url(#gf)" opacity=".35"/>
-</svg>
-
-<!-- cut curtain -->
-<div class="curtain" id="curtain"></div>
-
-
-<!-- ══ SCENE 1 ══ -->
-<section class="scene active" id="s1" aria-label="Scene 1 of 3">
-  <div class="s1-inner">
-    <p class="s1-kicker">Together since June&nbsp;19,&nbsp;2018</p>
-    <div class="s1-num" id="s1-num" aria-live="polite"></div>
-    <p class="s1-unit">days</p>
+  <!-- Real Wikimedia Commons Iris Nebula (NGC 7023 / Caldwell 4) -->
+  <div class="nebula-stage" aria-hidden="true">
+    <img class="nebula-img"
+         src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Iris_Nebula_-_NGC_7023_-_Caldwell_4.jpg"
+         alt=""
+         decoding="async">
   </div>
-  <div class="tap-hint" id="s1-tap">Tap anywhere to continue</div>
-</section>
+  <div class="vignette" aria-hidden="true"></div>
 
-
-<!-- ══ SCENE 2 ══ -->
-<section class="scene" id="s2" aria-label="Scene 2 of 3">
-  <p class="s2-kicker">Our journey</p>
-  <div class="tl-wrap" id="tl-wrap">
-    <div class="tl-bg"></div>
-    <div class="tl-fill" id="tl-fill"></div>
-    <!-- dots injected by JS -->
-  </div>
-  <!-- mobile: current label -->
-  <div class="tl-cur" id="tl-cur">
-    <div class="tl-cur-badge" id="tl-cur-badge">Special Moment</div>
-    <div class="tl-cur-date" id="tl-cur-date"></div>
-    <div class="tl-cur-name" id="tl-cur-name"></div>
-  </div>
-  <div class="tap-hint" id="s2-tap">Tap anywhere to continue</div>
-</section>
-
-
-<!-- ══ SCENE 3 ══ -->
-<section class="scene" id="s3" aria-label="Scene 3 of 3">
-  <p class="s3-kicker">Every second, since that moment.</p>
-  <div class="clk">
-    <div class="clk-days">
-      <span class="clk-days-num" id="s3-d">0</span>
-      <span class="clk-days-lbl">days</span>
+  <!-- ═══ CHAPTER I ═══ -->
+  <section class="chapter active" id="ch-0">
+    <div class="ch1-layout">
+      <div class="ch1-kicker">Together since June 19, 2018</div>
+      <div class="ch1-row">
+        <div class="ch1-num" id="ch1-num" aria-live="polite"></div>
+        <div class="ch1-unit">days</div>
+      </div>
     </div>
-    <div class="clk-hms">
-      <div class="cs"><span class="cs-val" id="s3-h">00</span><span class="cs-lbl">hrs</span></div>
-      <span class="csep">:</span>
-      <div class="cs"><span class="cs-val" id="s3-m">00</span><span class="cs-lbl">min</span></div>
-      <span class="csep">:</span>
-      <div class="cs"><span class="cs-val" id="s3-s">00</span><span class="cs-lbl">sec</span></div>
-    </div>
-  </div>
-  <p class="clk-sub">Since June&nbsp;19,&nbsp;2018 · 7:00&nbsp;PM</p>
-  <div class="tap-hint show">Tap to restart</div>
-</section>
+    <div class="tap-hint" id="hint-0">Continue →</div>
+  </section>
 
+  <!-- ═══ CHAPTER II ═══ -->
+  <section class="chapter" id="ch-1">
+    <div class="ch2-layout">
+      <svg id="arc-svg" viewBox="0 0 1040 420" aria-label="Our timeline">
+        <defs>
+          <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#254a82"/>
+            <stop offset="45%" stop-color="#7ab0eb"/>
+            <stop offset="82%" stop-color="#bfdafa"/>
+            <stop offset="100%" stop-color="#ffffff"/>
+          </linearGradient>
+        </defs>
+        <path class="arc-ghost" d="M 35,280 C 210,130 355,305 530,200 C 700,98 845,250 1005,130"/>
+        <path id="arc-beam" class="arc-beam" d="M 35,280 C 210,130 355,305 530,200 C 700,98 845,250 1005,130"/>
+        <circle id="beam-head" class="beam-head" r="4.5" cx="35" cy="280"/>
+        <g id="nodes-layer"></g>
+      </svg>
+
+      <div class="m-spine" id="m-spine">
+        <div class="m-track"><div class="m-fill" id="m-fill"></div></div>
+      </div>
+    </div>
+    <div class="tap-hint" id="hint-1">Continue →</div>
+  </section>
+
+  <!-- ═══ CHAPTER III ═══ -->
+  <section class="chapter" id="ch-2">
+    <div class="ch3-layout">
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 480 480" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#254a82" stop-opacity="0.18"/>
+              <stop offset="70%" stop-color="#7ab0eb" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="240" cy="240" r="224" fill="none" stroke="rgba(191,218,250,0.12)" stroke-width="1"/>
+          <circle id="ring-sweep" cx="240" cy="240" r="224" fill="none"
+                  stroke="url(#ringGrad)" stroke-width="1.8" stroke-linecap="round"
+                  transform="rotate(-90 240 240)"/>
+        </svg>
+
+        <div class="ch3-line">Every second, <em>since that moment.</em></div>
+
+        <div class="clock-row">
+          <div class="ck-u"><span class="ck-v" id="c-days">0</span><span class="ck-l">days</span></div>
+          <span class="ck-sep">:</span>
+          <div class="ck-u"><span class="ck-v" id="c-hrs">00</span><span class="ck-l">hours</span></div>
+          <span class="ck-sep">:</span>
+          <div class="ck-u"><span class="ck-v" id="c-mins">00</span><span class="ck-l">minutes</span></div>
+          <span class="ck-sep">:</span>
+          <div class="ck-u sec"><span class="ck-v" id="c-secs">00</span><span class="ck-l">seconds</span></div>
+        </div>
+
+        <div class="ch3-origin">2018.06.19 · 19:00</div>
+      </div>
+    </div>
+    <div class="tap-hint show" id="hint-2">Revisit ↺</div>
+  </section>
 
 <script>
 (function () {
   'use strict';
 
-  /* ────────────────────────────────
-     CONSTANTS
-  ──────────────────────────────── */
-  var LOVE_MIDNIGHT = new Date(2018, 5, 19, 0, 0, 0);   // for S1 day count
-  var LOVE_MOMENT   = new Date(2018, 5, 19, 19, 0, 0);  // 7pm for S3 timer
-  var DAY_MS = 86400000;
-  var fmt    = new Intl.NumberFormat('en-US');
-  var noMo   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const chapters = [
+    document.getElementById('ch-0'),
+    document.getElementById('ch-1'),
+    document.getElementById('ch-2')
+  ];
+  let curCh = 0;
+  let ch2Done = false;
 
-  /* ────────────────────────────────
-     SCENE MANAGEMENT
-  ──────────────────────────────── */
-  var scenes     = [s('s1'), s('s2'), s('s3')];
-  var curtain    = s('curtain');
-  var current    = 0;
-  var locked     = false;
-  var s2Done     = false;
+  function goToChapter(idx) {
+    if (idx === curCh) return;
+    chapters[curCh].classList.remove('active');
+    curCh = idx;
+    chapters[curCh].classList.add('active');
+    document.body.dataset.ch = String(idx);
+    document.body.classList.remove('star-boost');
 
-  function s(id) { return document.getElementById(id); }
-
-  function goNext() {
-    if (locked) return;
-    if (current === 1 && !s2Done) return; // block during S2 animation
-    locked = true;
-    curtain.classList.add('on');
-    setTimeout(function () {
-      scenes[current].classList.remove('active');
-      current = (current + 1) % 3;
-      scenes[current].classList.add('active');
-      initScene(current);
-      curtain.classList.remove('on');
-      setTimeout(function () { locked = false; }, 380);
-    }, 140);
+    if (idx === 0) initCh1();
+    if (idx === 1) initCh2();
+    if (idx === 2) initCh3();
   }
 
-  document.addEventListener('click', goNext);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
-      e.preventDefault(); goNext();
-    }
-  });
+  chapters[0].addEventListener('click', () => goToChapter(1));
+  chapters[1].addEventListener('click', () => { if (ch2Done) goToChapter(2); });
+  chapters[2].addEventListener('click', () => goToChapter(0));
 
-  function initScene(idx) {
-    if (idx === 0) initS1();
-    else if (idx === 1) initS2();
-    else if (idx === 2) initS3();
-  }
+  /* ═══ CHAPTER I: DAY MONUMENT ═══ */
+  const DAY_ORIGIN = new Date(2018, 5, 19, 0, 0, 0);
+  const ch1NumEl = document.getElementById('ch1-num');
+  const hint0 = document.getElementById('hint-0');
+  let ch1Timer = 0;
 
-  /* ────────────────────────────────
-     SCENE 1: DIGIT SCRAMBLE
-  ──────────────────────────────── */
-  var s1NumEl = s('s1-num');
-  var s1Tap   = s('s1-tap');
-  var s1Timers = [];
+  function initCh1() {
+    clearTimeout(ch1Timer);
+    ch1NumEl.classList.remove('shimmer');
+    hint0.classList.remove('show');
 
-  function initS1() {
-    s1Timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
-    s1Timers = [];
-    s1NumEl.innerHTML = '';
-    if (s1NumEl) s1NumEl.classList.remove('heartbeat');
-    if (s1Tap) s1Tap.classList.remove('show');
+    const days = Math.max(1, Math.floor((Date.now() - DAY_ORIGIN.getTime()) / 86400000));
+    const str = days.toLocaleString('en-US');
+    ch1NumEl.innerHTML = '';
 
-    var days      = Math.floor((Date.now() - LOVE_MIDNIGHT) / DAY_MS);
-    var formatted = fmt.format(days);  // e.g. "2,986"
-    var digitIdx  = 0;
-    var maxLockTime = 0;
-
-    formatted.split('').forEach(function (ch) {
-      var span = document.createElement('span');
-
+    const digits = [];
+    for (const ch of str) {
+      const sp = document.createElement('span');
       if (ch === ',') {
-        span.className   = 's1-comma';
-        span.textContent = ',';
-        s1NumEl.appendChild(span);
-        return;
+        sp.className = 'ch1-comma';
+        sp.textContent = ',';
+      } else {
+        sp.className = 'ch1-digit';
+        sp.textContent = '0';
+        digits.push({ el: sp, target: ch });
       }
+      ch1NumEl.appendChild(sp);
+    }
 
-      var di = digitIdx++;
-      span.className   = 's1-digit';
-      span.textContent = noMo ? ch : '0';
-      s1NumEl.appendChild(span);
+    const tStart = performance.now();
+    const locks = digits.map((_, i) => 460 + i * 250);
 
-      if (noMo) return;
-
-      var SCRAMBLE_START = di * 180;
-      var LOCK_AT        = SCRAMBLE_START + 600;
-      if (LOCK_AT > maxLockTime) maxLockTime = LOCK_AT;
-
-      var iv = null;
-      var t1 = setTimeout(function () {
-        span.style.color = 'rgba(236,232,220,0.18)';
-        iv = setInterval(function () {
-          span.textContent = Math.floor(Math.random() * 10);
-        }, 48);
-        s1Timers.push(iv);
-      }, SCRAMBLE_START);
-      s1Timers.push(t1);
-
-      var t2 = setTimeout(function () {
-        if (iv) clearInterval(iv);
-        span.textContent = ch;
-        span.style.color = '';
-        span.classList.remove('locked');
-        void span.offsetWidth;
-        span.classList.add('locked');
-      }, LOCK_AT);
-      s1Timers.push(t2);
-    });
-
-    // Reveal tap hint on desktop and activate heartbeat on mobile
-    var tHint = setTimeout(function () {
-      if (s1Tap) s1Tap.classList.add('show');
-      if (s1NumEl) s1NumEl.classList.add('heartbeat');
-    }, noMo ? 200 : maxLockTime + 400);
-    s1Timers.push(tHint);
+    function step(now) {
+      const elapsed = now - tStart;
+      let done = true;
+      digits.forEach((d, i) => {
+        if (elapsed >= locks[i]) {
+          if (d.el.textContent !== d.target || !d.el.classList.contains('locked')) {
+            d.el.textContent = d.target;
+            d.el.classList.add('locked');
+          }
+        } else {
+          done = false;
+          d.el.textContent = String(Math.floor(Math.random() * 10));
+        }
+      });
+      if (!done && curCh === 0) {
+        requestAnimationFrame(step);
+      } else if (curCh === 0) {
+        ch1Timer = setTimeout(() => {
+          ch1NumEl.classList.add('shimmer');
+          hint0.classList.add('show');
+        }, 320);
+      }
+    }
+    requestAnimationFrame(step);
   }
 
-  /* ────────────────────────────────
-     SCENE 2: TIMELINE
-  ──────────────────────────────── */
-  var tlWrap    = s('tl-wrap');
-  var tlFill    = s('tl-fill');
-  var tlCur     = s('tl-cur');
-  var tlCBadge  = s('tl-cur-badge');
-  var tlCDate   = s('tl-cur-date');
-  var tlCName   = s('tl-cur-name');
-  var s2Tap     = s('s2-tap');
-
-  var MILESTONES = [
-    { pos: 0.00, date: '2018.06.19', time: '',      name: 'First meeting',                 above: false, hl: false },
-    { pos: 0.08, date: '2018.09.06', time: '11:40', name: 'I confessed my love · 11:40 AM', above: true,  hl: true, badge: 'Confession' },
-    { pos: 0.16, date: '2018.09.06', time: '13:00', name: 'She said yes · 1:00 PM',       above: false, hl: true, badge: 'Together' },
-    { pos: 0.38, date: '2020.12.06', time: '',      name: 'The proposal',                  above: true,  hl: false },
-    { pos: 0.48, date: '2021.07.09', time: '',      name: 'Marriage registration',         above: false, hl: false },
-    { pos: 0.62, date: '2022.09.15', time: '',      name: 'Wedding day',                   above: true,  hl: false },
-    { pos: 0.98, date: 'Today',      time: '',      name: 'Still counting',                above: false, hl: false }
+  /* ═══ CHAPTER II: CONSTELLATION ARC (ALL 7 MILESTONES) ═══ */
+  const MILESTONES = [
+    { t: 0.00, date: '2018.06.19',         name: 'First meeting',          dir: 1,  hl: false },
+    { t: 0.16, date: '2018.09.06 · 11:40', name: 'I confessed my love',    dir: -1, hl: true  },
+    { t: 0.34, date: '2018.09.06 · 13:00', name: 'She said yes',           dir: 1,  hl: true  },
+    { t: 0.52, date: '2020.12.06',         name: 'The proposal',           dir: -1, hl: false },
+    { t: 0.68, date: '2021.07.09',         name: 'Marriage registration',  dir: 1,  hl: false },
+    { t: 0.84, date: '2022.09.15',         name: 'Wedding day',            dir: -1, hl: false },
+    { t: 1.00, date: 'Today',              name: 'Still counting',         dir: 1,  hl: false }
   ];
 
-  var tlProgress  = 0;
-  var tlNextIdx   = 0;
-  var tlPausing   = false;
-  var tlPauseEnd  = 0;
-  var tlLastT     = 0;
-  var tlRaf       = 0;
-  var TL_SPEED    = 0.20;  // progress per second
-  var TL_PAUSE_MS = 1350;
+  const arcBeam = document.getElementById('arc-beam');
+  const beamHead = document.getElementById('beam-head');
+  const nodesLayer = document.getElementById('nodes-layer');
+  const mSpine = document.getElementById('m-spine');
+  const mFill = document.getElementById('m-fill');
+  const hint1 = document.getElementById('hint-1');
 
-  function buildDots() {
-    tlWrap.querySelectorAll('.tl-dot').forEach(function (d) { d.remove(); });
+  const ARC_LEN = arcBeam.getTotalLength();
+  arcBeam.style.strokeDasharray = ARC_LEN;
+  arcBeam.style.strokeDashoffset = ARC_LEN;
 
-    MILESTONES.forEach(function (ms, i) {
-      var anchor = document.createElement('div');
-      anchor.className = 'tl-dot' + (ms.above ? ' above' : '') + (ms.hl ? ' hl' : '');
-      anchor.id = 'tld-' + i;
-      anchor.style.left = (ms.pos * 100).toFixed(1) + '%';
+  let nodeGs = [];
+  let mItems = [];
+  let tlRaf = 0;
+  let tlProg = 0;
+  let tlIdx = 0;
+  let tlPausing = false;
+  let tlPauseEnd = 0;
+  let tlLast = 0;
+  const TL_SPEED = 0.21;
+  const TL_PAUSE = 980;
 
-      var dot = document.createElement('div');
-      dot.className = 'tl-dot-inner';
-      dot.id = 'tli-' + i;
+  function buildNodes() {
+    nodesLayer.innerHTML = '';
+    nodeGs = [];
+    mSpine.querySelectorAll('.m-item').forEach(el => el.remove());
+    mItems = [];
 
-      var lbl = document.createElement('div');
-      lbl.className = 'tl-dot-label';
-      lbl.id = 'tll-' + i;
+    const NS = 'http://www.w3.org/2000/svg';
+    MILESTONES.forEach((m, i) => {
+      const pt = arcBeam.getPointAtLength(m.t * ARC_LEN);
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'node-g' + (m.hl ? ' hl' : ''));
 
-      if (ms.badge) {
-        var bEl = document.createElement('div');
-        bEl.className = 'tl-badge';
-        bEl.textContent = ms.badge;
-        lbl.appendChild(bEl);
+      const ring = document.createElementNS(NS, 'circle');
+      ring.setAttribute('class', 'node-ring');
+      ring.setAttribute('cx', pt.x);
+      ring.setAttribute('cy', pt.y);
+      ring.setAttribute('r', m.hl ? 15 : 10);
+      g.appendChild(ring);
+
+      if (m.hl) {
+        const halo = document.createElementNS(NS, 'circle');
+        halo.setAttribute('class', 'node-halo');
+        halo.setAttribute('cx', pt.x);
+        halo.setAttribute('cy', pt.y);
+        halo.setAttribute('r', 13);
+        g.appendChild(halo);
       }
 
-      var dEl = document.createElement('div');
-      dEl.className = 'tl-dot-date';
-      dEl.textContent = ms.date;
-      if (ms.time) {
-        var tSpan = document.createElement('span');
-        tSpan.className = 'tl-dot-time';
-        tSpan.textContent = ms.time;
-        dEl.appendChild(tSpan);
-      }
+      const stemH = m.hl ? 48 : 34;
+      const yEnd = pt.y + m.dir * stemH;
+      const stem = document.createElementNS(NS, 'line');
+      stem.setAttribute('class', 'node-stem');
+      stem.setAttribute('x1', pt.x);
+      stem.setAttribute('y1', pt.y + m.dir * (m.hl ? 10 : 7));
+      stem.setAttribute('x2', pt.x);
+      stem.setAttribute('y2', yEnd);
+      g.appendChild(stem);
 
-      var nEl = document.createElement('div');
-      nEl.className = 'tl-dot-name';
-      nEl.textContent = ms.name;
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('class', 'node-dot');
+      dot.setAttribute('cx', pt.x);
+      dot.setAttribute('cy', pt.y);
+      dot.setAttribute('r', m.hl ? 5.5 : 3.8);
+      g.appendChild(dot);
 
-      lbl.appendChild(dEl);
-      lbl.appendChild(nEl);
-      anchor.appendChild(dot);
-      anchor.appendChild(lbl);
-      tlWrap.appendChild(anchor);
+      const anchor = i === 0 ? 'start' : (i === MILESTONES.length - 1 ? 'end' : 'middle');
+      const xTxt = i === 0 ? pt.x - 4 : (i === MILESTONES.length - 1 ? pt.x + 4 : pt.x);
+
+      const dTxt = document.createElementNS(NS, 'text');
+      dTxt.setAttribute('class', 'node-date');
+      dTxt.setAttribute('x', xTxt);
+      dTxt.setAttribute('y', m.dir > 0 ? yEnd + 18 : yEnd - 26);
+      dTxt.setAttribute('text-anchor', anchor);
+      dTxt.textContent = m.date;
+      g.appendChild(dTxt);
+
+      const nTxt = document.createElementNS(NS, 'text');
+      nTxt.setAttribute('class', 'node-name');
+      nTxt.setAttribute('x', xTxt);
+      nTxt.setAttribute('y', m.dir > 0 ? yEnd + 39 : yEnd - 7);
+      nTxt.setAttribute('text-anchor', anchor);
+      nTxt.textContent = m.name;
+      g.appendChild(nTxt);
+
+      nodesLayer.appendChild(g);
+      nodeGs.push(g);
+
+      const mi = document.createElement('div');
+      mi.className = 'm-item' + (m.hl ? ' hl' : '');
+      mi.innerHTML = `<span class="m-date">${m.date}</span><span class="m-name">${m.name}</span>`;
+      mSpine.appendChild(mi);
+      mItems.push(mi);
     });
   }
 
-  function showMilestone(idx) {
-    var dot = s('tli-' + idx);
-    var lbl = s('tll-' + idx);
-    if (dot) dot.classList.add('on');
-    if (lbl) setTimeout(function () { lbl.classList.add('on'); }, 140);
-
-    var ms = MILESTONES[idx];
-    if (tlCur) {
-      tlCDate.classList.add('fade');
-      tlCName.classList.add('fade');
-      setTimeout(function () {
-        if (ms.hl) {
-          tlCur.classList.add('hl');
-          if (tlCBadge) tlCBadge.textContent = ms.badge || 'Special Moment';
-        } else {
-          tlCur.classList.remove('hl');
-        }
-        tlCDate.textContent = ms.date + (ms.time ? '  ' + ms.time : '');
-        tlCName.textContent = ms.name;
-        tlCDate.classList.remove('fade');
-        tlCName.classList.remove('fade');
-      }, 200);
-    }
+  function revealNode(i) {
+    const m = MILESTONES[i];
+    const g = nodeGs[i];
+    if (g) g.classList.add('reached', 'pulse');
+    if (mItems[i]) mItems[i].classList.add('reached');
+    document.body.classList.toggle('star-boost', !!m.hl);
   }
 
-  function tlTick(now) {
-    var dt = Math.min((now - tlLastT) / 1000, 0.1);
-    tlLastT = now;
+  function setProgress(p) {
+    arcBeam.style.strokeDashoffset = ARC_LEN * (1 - p);
+    const pt = arcBeam.getPointAtLength(p * ARC_LEN);
+    beamHead.setAttribute('cx', pt.x);
+    beamHead.setAttribute('cy', pt.y);
+    mFill.style.height = (p * 100).toFixed(2) + '%';
+  }
+
+  function tickArc(now) {
+    if (curCh !== 1) return;
+    const dt = Math.min((now - tlLast) / 1000, 0.1);
+    tlLast = now;
 
     if (tlPausing) {
       if (now >= tlPauseEnd) {
-        tlPausing  = false;
-        tlNextIdx++;
-      }
-    } else if (tlNextIdx < MILESTONES.length) {
-      var target = MILESTONES[tlNextIdx].pos;
-      tlProgress  = Math.min(target, tlProgress + TL_SPEED * dt);
-      tlFill.style.width = (tlProgress * 100).toFixed(2) + '%';
-
-      if (tlProgress >= target) {
-        showMilestone(tlNextIdx);
-        if (tlNextIdx === MILESTONES.length - 1) {
-          s2Done = true;
-          tlFill.style.setProperty('box-shadow', '0 0 10px rgba(204,159,62,.4)');
-          setTimeout(function () {
-            if (s2Tap) s2Tap.classList.add('show');
-          }, 500);
+        tlPausing = false;
+        tlIdx++;
+        if (tlIdx >= MILESTONES.length) {
+          finishCh2();
           return;
         }
-        tlPausing  = true;
-        // give highlighted moments a slightly longer pause for emphasis
-        var pauseDuration = MILESTONES[tlNextIdx].hl ? TL_PAUSE_MS * 1.3 : TL_PAUSE_MS;
-        tlPauseEnd = now + pauseDuration;
+      }
+    } else {
+      const targetT = MILESTONES[tlIdx].t;
+      tlProg = Math.min(targetT, tlProg + TL_SPEED * dt);
+      setProgress(tlProg);
+
+      if (tlProg >= targetT - 0.0001) {
+        revealNode(tlIdx);
+        if (tlIdx === MILESTONES.length - 1) {
+          finishCh2();
+          return;
+        }
+        tlPausing = true;
+        tlPauseEnd = now + (MILESTONES[tlIdx].hl ? TL_PAUSE * 1.45 : TL_PAUSE);
       }
     }
-
-    tlRaf = requestAnimationFrame(tlTick);
+    tlRaf = requestAnimationFrame(tickArc);
   }
 
-  function initS2() {
+  function finishCh2() {
+    ch2Done = true;
+    beamHead.classList.remove('on');
+    document.body.classList.remove('star-boost');
+    hint1.classList.add('show');
+  }
+
+  function initCh2() {
     cancelAnimationFrame(tlRaf);
-    s2Done      = false;
-    tlProgress  = 0;
-    tlNextIdx   = 0;
-    tlPausing   = false;
-    tlFill.style.width = '0%';
-    if (s2Tap) s2Tap.classList.remove('show');
-    if (tlCur) {
-      tlCur.classList.remove('hl');
-      tlCDate.textContent = '';
-      tlCName.textContent = '';
-    }
-    buildDots();
+    ch2Done = false;
+    tlProg = 0;
+    tlIdx = 0;
+    tlPausing = false;
+    hint1.classList.remove('show');
+    beamHead.classList.add('on');
+    buildNodes();
+    setProgress(0);
 
-    setTimeout(function () {
-      showMilestone(0);
-      tlProgress = MILESTONES[0].pos;
-      tlNextIdx  = 0;  // pause ends with tlNextIdx++ → 1, so next target is confession (idx 1)
-      tlPausing  = true;
-      tlPauseEnd = performance.now() + TL_PAUSE_MS;
-      tlLastT    = performance.now();
-      tlRaf      = requestAnimationFrame(tlTick);
-    }, 380);
+    setTimeout(() => {
+      if (curCh !== 1) return;
+      revealNode(0);
+      tlIdx = 0;
+      tlPausing = true;
+      tlPauseEnd = performance.now() + TL_PAUSE;
+      tlLast = performance.now();
+      tlRaf = requestAnimationFrame(tickArc);
+    }, 360);
   }
 
-  /* ────────────────────────────────
-     SCENE 3: TIMER
-  ──────────────────────────────── */
-  var s3D    = s('s3-d');
-  var s3H    = s('s3-h');
-  var s3M    = s('s3-m');
-  var s3Secs = s('s3-s');
-  var s3Iv   = null;
-  var prevSec = -1;
+  /* ═══ CHAPTER III: SINGLE-RING CHRONOGRAPH ═══ */
+  const MOMENT_START = new Date(2018, 5, 19, 19, 0, 0).getTime();
+  const cDays = document.getElementById('c-days');
+  const cHrs  = document.getElementById('c-hrs');
+  const cMins = document.getElementById('c-mins');
+  const cSecs = document.getElementById('c-secs');
+  const ringSweep = document.getElementById('ring-sweep');
+  const RING_CIRC = 2 * Math.PI * 224;
+  ringSweep.style.strokeDasharray = RING_CIRC;
+  let ch3Raf = 0;
 
-  function updateClock() {
-    var el  = Math.max(0, Date.now() - LOVE_MOMENT);
-    var d   = Math.floor(el / DAY_MS);
-    var rem = el - d * DAY_MS;
-    var h   = Math.floor(rem / 3600000);
-    var m   = Math.floor((rem % 3600000) / 60000);
-    var sec = Math.floor((rem % 60000) / 1000);
+  function tickClock() {
+    if (curCh !== 2) return;
+    const diffMs = Math.max(0, Date.now() - MOMENT_START);
+    const totalSec = Math.floor(diffMs / 1000);
+    const frac = (diffMs % 1000) / 1000;
 
-    s3D.textContent = fmt.format(d);
-    s3H.textContent = pad2(h);
-    s3M.textContent = pad2(m);
-    s3Secs.textContent = pad2(sec);
+    cDays.textContent = Math.floor(totalSec / 86400).toLocaleString('en-US');
+    cHrs.textContent  = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
+    cMins.textContent = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    cSecs.textContent = String(totalSec % 60).padStart(2, '0');
 
-    if (sec !== prevSec && !noMo) {
-      prevSec = sec;
-      s3Secs.classList.remove('tick');
-      void s3Secs.offsetWidth;
-      s3Secs.classList.add('tick');
-    }
+    ringSweep.style.strokeDashoffset = (RING_CIRC * (1 - ((totalSec % 60) + frac) / 60)).toFixed(2);
+    ch3Raf = requestAnimationFrame(tickClock);
   }
 
-  function pad2(n) { return String(n).padStart(2, '0'); }
-
-  function initS3() {
-    clearInterval(s3Iv);
-    prevSec = -1;
-    updateClock();
-    s3Iv = setInterval(updateClock, 250);
+  function initCh3() {
+    cancelAnimationFrame(ch3Raf);
+    tickClock();
   }
 
-  /* ────────────────────────────────
-     BOOT
-  ──────────────────────────────── */
-  initS1();
-
-}());
+  initCh1();
+})();
 </script>
 </body>
 </html>
